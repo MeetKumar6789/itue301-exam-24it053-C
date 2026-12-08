@@ -18,7 +18,7 @@ function authGuard(request, response, next) {
       typeof decoded !== "object" ||
       typeof decoded.id !== "string" ||
       !mongoose.isValidObjectId(decoded.id) ||
-      !["patient", "doctor"].includes(decoded.role)
+      !["patient", "doctor", "admin"].includes(decoded.role)
     ) {
       return response
         .status(401)

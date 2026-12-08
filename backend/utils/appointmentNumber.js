@@ -1,8 +1,6 @@
-import { randomBytes } from "node:crypto";
+import { randomInt } from "node:crypto";
 
-// Generates a short, collision-resistant appointment reference.
+// Generates a timestamped appointment number with a random numeric suffix.
 export function generateAppointmentNumber() {
-  const timestamp = Date.now().toString(36).toUpperCase();
-  const randomPart = randomBytes(4).toString("hex").toUpperCase();
-  return `APT-${timestamp}-${randomPart}`;
+  return `MS${Date.now()}${randomInt(100000, 1000000)}`;
 }

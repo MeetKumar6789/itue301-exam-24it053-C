@@ -18,9 +18,14 @@ const appointmentSchema = new mongoose.Schema(
       ref: "Doctor",
       required: true,
     },
-    date: { type: String, required: true },
+    date: { type: Date, required: true },
     timeSlot: { type: String, enum: TIME_SLOTS, required: true },
-    visitType: { type: String, enum: VISIT_TYPES, required: true },
+    visitType: {
+      type: String,
+      enum: VISIT_TYPES,
+      default: "in-person",
+      required: true,
+    },
     fee: { type: Number, required: true, min: 0 },
     status: {
       type: String,
@@ -28,10 +33,12 @@ const appointmentSchema = new mongoose.Schema(
       default: "booked",
       required: true,
     },
-    slotKey: { type: String, unique: true, sparse: true, select: false },
   },
   { timestamps: true },
 );
+
+appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+appointmentSchema.index({ patientId: 1, date: -1 });
 
 const Appointment = mongoose.model("Appointment", appointmentSchema);
 

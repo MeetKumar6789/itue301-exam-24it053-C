@@ -8,7 +8,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Registers a patient and never accepts a client-supplied role.
 export const register = asyncHandler(async (request, response) => {
-  const { name, email, password } = request.body ?? {};
+  const { name, email, password, phone } = request.body ?? {};
   const normalizedEmail =
     typeof email === "string" ? email.trim().toLowerCase() : "";
 
@@ -21,11 +21,18 @@ export const register = asyncHandler(async (request, response) => {
   ) {
     throw httpError(400, "Name, valid email, and password are required");
   }
+  if (
+    phone !== undefined &&
+    (typeof phone !== "string" || !/^\d{10}$/.test(phone))
+  ) {
+    throw httpError(400, "Phone must contain exactly 10 digits");
+  }
 
   const user = await User.create({
     name: name.trim(),
     email: normalizedEmail,
     password,
+    ...(phone !== undefined && { phone }),
     role: "patient",
   });
 
@@ -34,6 +41,7 @@ export const register = asyncHandler(async (request, response) => {
       _id: user._id,
       name: user.name,
       email: user.email,
+      phone: user.phone,
       role: user.role,
     },
   });

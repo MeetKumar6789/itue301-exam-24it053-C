@@ -8,6 +8,7 @@ import doctorRoutes from "./routes/doctorRoutes.js";
 import errorHandler from "./middleware/errorHandler.js";
 import notFound from "./middleware/notFound.js";
 import requestLogger from "./middleware/requestLogger.js";
+import "./listeners/reminderListener.js";
 
 dotenv.config();
 

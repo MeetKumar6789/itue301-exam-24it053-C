@@ -13,10 +13,10 @@ function isValidDateOnly(value) {
   );
 }
 
-function getLocalDateString(date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+function getUtcDateString(date) {
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${date.getUTCFullYear()}-${month}-${day}`;
 }
 
 // Rejects invalid appointment input before any controller database access.
@@ -34,7 +34,7 @@ function validateAppointment(request, response, next) {
       .status(400)
       .json({ success: false, message: "date must be a valid YYYY-MM-DD date" });
   }
-  if (date < getLocalDateString(new Date())) {
+  if (date < getUtcDateString(new Date())) {
     return response
       .status(400)
       .json({ success: false, message: "date cannot be in the past" });

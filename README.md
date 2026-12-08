@@ -35,7 +35,7 @@ cd frontend && npm i && npm run dev
 ## Run the backend
 
 ```bash
-cd backend && npm i && npm run dev
+cd backend && npm i && node server.js
 ```
 
 Before starting the backend, copy `.env.example` to `.env` and set `JWT_SECRET`. The example MongoDB URI connects to a separate local `medislot` database; change it if your MongoDB server uses a different address.

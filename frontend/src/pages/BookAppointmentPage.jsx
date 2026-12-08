@@ -1,21 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { API_BASE, TIME_SLOTS, VISIT_TYPES } from "../utils/constants.js";
+import { apiFetch } from "../utils/api.js";
+import { TIME_SLOTS, VISIT_TYPES } from "../utils/constants.js";
 import { calcFee } from "../utils/formatters.js";
 
-function getRecordId(record) {
-  return record?._id ?? record?.id ?? "";
-}
-
-function getList(payload, key) {
-  const result = payload.data ?? payload;
-  const list = Array.isArray(result) ? result : result[key];
-  if (!Array.isArray(list)) {
-    throw new Error(`The server returned an invalid ${key} response.`);
-  }
-  return list;
-}
-
+// Returns today's date in the format expected by a date input.
 function todayAsInputValue() {
   const today = new Date();
   const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -25,10 +15,11 @@ function todayAsInputValue() {
 
 // Loads available doctors and submits a patient's appointment request.
 function BookAppointmentPage() {
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
   const [doctors, setDoctors] = useState([]);
-  const [doctorsLoading, setDoctorsLoading] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [doctorError, setDoctorError] = useState("");
   const [message, setMessage] = useState({ type: "", text: "" });
   const [doctorId, setDoctorId] = useState("");
@@ -39,28 +30,28 @@ function BookAppointmentPage() {
   useEffect(() => {
     let active = true;
 
+    // Fetches the currently bookable doctors.
     async function loadDoctors() {
-      setDoctorsLoading(true);
+      setLoading(true);
       setDoctorError("");
       try {
-        const response = await fetch(`${API_BASE}/doctors`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const payload = await response.json();
-        if (!response.ok) {
-          throw new Error(payload.message || "Unable to load doctors.");
+        const records = await apiFetch("/doctors", { token });
+        if (!Array.isArray(records)) {
+          throw new Error("Unable to load doctors.");
         }
-        const records = getList(payload, "doctors");
         if (active) {
           setDoctors(records.filter((doctor) => doctor.isAvailable === true));
         }
       } catch (requestError) {
-        if (active) {
+        if (requestError.status === 401) {
+          logout();
+          navigate("/", { replace: true });
+        } else if (active) {
           setDoctorError(requestError.message || "Unable to load doctors.");
         }
       } finally {
         if (active) {
-          setDoctorsLoading(false);
+          setLoading(false);
         }
       }
     }
@@ -69,48 +60,48 @@ function BookAppointmentPage() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [logout, navigate, token]);
 
   const selectedDoctor = useMemo(
-    () => doctors.find((doctor) => String(getRecordId(doctor)) === doctorId),
+    () => doctors.find((doctor) => doctor._id === doctorId),
     [doctors, doctorId],
   );
   const payableFee = selectedDoctor
     ? calcFee(selectedDoctor.consultationFee, visitType)
     : "—";
 
+  // Books the selected doctor, date, and visit slot.
   async function handleSubmit(event) {
     event.preventDefault();
-    setLoading(true);
+    setSubmitting(true);
     setMessage({ type: "", text: "" });
 
     try {
-      const response = await fetch(`${API_BASE}/appointments`, {
+      const appointment = await apiFetch("/appointments", {
+        token,
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ doctorId, date, timeSlot, visitType }),
+        body: { doctorId, date, timeSlot, visitType },
       });
-      const payload = await response.json();
-
-      if (response.status === 409) {
-        throw new Error("This slot is already booked");
-      }
-      if (!response.ok) {
-        throw new Error(payload.message || "Unable to book this appointment.");
-      }
-
-      setMessage({ type: "success", text: "Appointment booked successfully." });
-      setDate("");
-    } catch (requestError) {
       setMessage({
-        type: "error",
-        text: requestError.message || "Unable to book this appointment.",
+        type: "success",
+        text: `Appointment booked! Your appointment number is ${appointment.appointmentNo}`,
       });
+      setDoctorId("");
+      setDate("");
+      setTimeSlot(TIME_SLOTS[0]);
+      setVisitType(VISIT_TYPES[0]);
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        logout();
+        navigate("/", { replace: true });
+      } else {
+        setMessage({
+          type: "error",
+          text: requestError.message || "Unable to book this appointment.",
+        });
+      }
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   }
 
@@ -118,7 +109,7 @@ function BookAppointmentPage() {
     <section className="form-card booking-card">
       <p className="eyebrow">Schedule a visit</p>
       <h1>Book an appointment</h1>
-      {doctorsLoading ? (
+      {loading ? (
         <p className="loading">Loading doctors…</p>
       ) : doctorError ? (
         <p className="message message-error">{doctorError}</p>
@@ -133,9 +124,9 @@ function BookAppointmentPage() {
             >
               <option value="">Select a doctor</option>
               {doctors.map((doctor) => (
-                <option key={getRecordId(doctor)} value={getRecordId(doctor)}>
+                <option key={doctor._id} value={doctor._id}>
                   {doctor.name}
-                  {doctor.specialty ? ` · ${doctor.specialty}` : ""}
+                  {doctor.specialization ? ` · ${doctor.specialization}` : ""}
                 </option>
               ))}
             </select>
@@ -198,9 +189,9 @@ function BookAppointmentPage() {
           <button
             className="button"
             type="submit"
-            disabled={loading || doctors.length === 0}
+            disabled={submitting || doctors.length === 0}
           >
-            {loading ? "Booking…" : "Confirm appointment"}
+            {submitting ? "Booking…" : "Confirm appointment"}
           </button>
         </form>
       )}

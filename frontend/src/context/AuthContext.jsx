@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext(null);
 const STORAGE_KEY = "medislot-auth";
 
+// Restores the saved user session from local storage.
 function getStoredAuth() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);

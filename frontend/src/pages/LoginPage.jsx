@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { API_BASE } from "../utils/constants.js";
+import { apiFetch } from "../utils/api.js";
 
 // Authenticates a patient or doctor with the clinic API.
 function LoginPage() {
@@ -12,24 +12,17 @@ function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  // Submits credentials and stores the returned session.
   async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch(`${API_BASE}/auth/login`, {
+      const result = await apiFetch("/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: { email, password },
       });
-      const payload = await response.json();
-
-      if (!response.ok) {
-        throw new Error(payload.message || "Unable to log in. Please try again.");
-      }
-
-      const result = payload.data ?? payload;
       if (!result.token || !result.user) {
         throw new Error("The server returned an invalid login response.");
       }

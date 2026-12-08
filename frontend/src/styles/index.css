@@ -211,6 +211,31 @@ h3 {
   font-weight: 650;
 }
 
+.filter-row {
+  display: flex;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filter-row label {
+  display: grid;
+  min-width: 190px;
+  gap: 7px;
+  color: var(--heading);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.filter-row select {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #d5e0e9;
+  border-radius: 5px;
+  background: #fff;
+  color: #34495e;
+}
+
 .form-stack input:not([type="radio"]),
 .form-stack select {
   width: 100%;

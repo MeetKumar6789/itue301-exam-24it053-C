@@ -5,8 +5,12 @@ import { useAuth } from "../context/AuthContext.jsx";
 function ProtectedRoute({ children, requiredRole }) {
   const { token, role } = useAuth();
 
-  if (!token || (requiredRole && role !== requiredRole)) {
+  if (!token) {
     return <Navigate to="/" replace />;
+  }
+
+  if (requiredRole && role !== requiredRole) {
+    return <Navigate to="/my-appointments" replace />;
   }
 
   return children;

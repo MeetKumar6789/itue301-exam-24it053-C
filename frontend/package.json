@@ -1,5 +1,5 @@
 {
-  "name": "medislot",
+  "name": "medislot-frontend",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,7 +10,7 @@
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^6.30.1"
   },
   "devDependencies": {
     "vite": "^6.0.5"

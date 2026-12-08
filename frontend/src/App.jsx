@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import React, { Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import NavBar from "./components/NavBar.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -6,7 +6,7 @@ import BookAppointmentPage from "./pages/BookAppointmentPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MyAppointmentsPage from "./pages/MyAppointmentsPage.jsx";
 
-const DoctorPanel = lazy(() => import("./pages/DoctorPanel.jsx"));
+const DoctorPanel = React.lazy(() => import("./pages/DoctorPanel"));
 
 // Defines the application routes and shared navigation.
 function App() {
@@ -35,7 +35,7 @@ function App() {
           <Route
             path="/doctor"
             element={
-              <Suspense fallback={<p className="loading">Loading…</p>}>
+              <Suspense fallback={<p>Loading doctor tools…</p>}>
                 <ProtectedRoute requiredRole="doctor">
                   <DoctorPanel />
                 </ProtectedRoute>

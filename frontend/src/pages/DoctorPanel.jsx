@@ -1,3 +1,5 @@
+import React from "react";
+
 // Shows the placeholder workspace for doctor tools.
 function DoctorPanel() {
   return (

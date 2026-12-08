@@ -32,7 +32,7 @@ cd frontend && npm i && npm run dev
 ## Run the backend
 
 ```bash
-cd backend && npm i && npm run dev
+cd backend && npm i && node server.js 
 ```
 
 Before starting the backend, copy `.env.example` to `.env` and set `MONGO_URI` and `JWT_SECRET`.
